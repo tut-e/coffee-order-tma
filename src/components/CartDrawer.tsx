@@ -21,8 +21,8 @@ export function CartDrawer({ isOpen, onClose, onHaptic }: CartDrawerProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-black/50 backdrop-blur-xs">
-      <div className="w-full bg-tgBg rounded-t-3xl p-5 pb-24 max-h-[85vh] overflow-y-auto">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-xs">
+      <div className="w-full max-w-md bg-tgBg rounded-t-3xl p-5 pb-24 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-tgText">Ваш заказ</h2>
           <div className="flex items-center gap-2">

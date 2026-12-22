@@ -170,7 +170,7 @@ export function App() {
       : menu.filter((item) => item.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-tgBg text-tgText pb-24">
+    <div className="min-h-screen max-w-md mx-auto bg-tgBg text-tgText pb-24 relative shadow-xs">
       <Header
         firstName={user.first_name}
         bonusPoints={profile?.bonus_points ?? 150}
@@ -233,7 +233,7 @@ export function App() {
 
       {/* Плавающая кнопка открытия корзины (удобна и в браузере, и в ТГ) */}
       {totalCount > 0 && activeTab === "menu" && (
-        <div className="fixed bottom-4 left-4 right-4 z-30">
+        <div className="fixed bottom-4 left-0 right-0 max-w-md mx-auto px-4 z-30">
           <button
             onClick={() => {
               haptic.light();

@@ -41,8 +41,8 @@ export function ModifierModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs">
-      <div className="w-full bg-tgBg rounded-t-3xl p-5 pb-8 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs">
+      <div className="w-full max-w-md bg-tgBg rounded-t-3xl p-5 pb-8 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             {item.image_url && !imgError && (
