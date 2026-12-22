@@ -1,6 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-tgBg: var(--tg-theme-bg-color, #ffffff);
+  --color-tgSecondaryBg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+  --color-tgText: var(--tg-theme-text-color, #18181b);
+  --color-tgHint: var(--tg-theme-hint-color, #71717a);
+  --color-tgButton: var(--tg-theme-button-color, #15803d);
+  --color-tgButtonText: var(--tg-theme-button-text-color, #ffffff);
+}
 
 body {
   background-color: var(--tg-theme-bg-color, #ffffff);
