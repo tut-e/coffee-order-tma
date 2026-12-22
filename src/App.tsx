@@ -170,7 +170,7 @@ export function App() {
       : menu.filter((item) => item.category === selectedCategory);
 
   return (
-    <div className="min-h-screen max-w-md mx-auto bg-tgBg text-tgText pb-24 relative shadow-xs">
+    <div className="min-h-screen bg-tgBg text-tgText pb-24">
       <Header
         firstName={user.first_name}
         bonusPoints={profile?.bonus_points ?? 150}
@@ -197,7 +197,7 @@ export function App() {
           onBackToMenu={() => setActiveTab("menu")}
         />
       ) : (
-        <main className="p-4">
+        <main className="px-4 py-4 sm:px-8 md:px-12 max-w-6xl mx-auto">
           {/* Табы категорий */}
           <div className="flex gap-2 overflow-x-auto pb-3 no-scrollbar">
             {CATEGORIES.map((cat) => (
@@ -219,7 +219,7 @@ export function App() {
           </div>
 
           {/* Сетка меню */}
-          <div className="grid grid-cols-2 gap-3 mt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 mt-3">
             {filteredMenu.map((item) => (
               <MenuCard
                 key={item.id}
@@ -233,7 +233,7 @@ export function App() {
 
       {/* Плавающая кнопка открытия корзины (удобна и в браузере, и в ТГ) */}
       {totalCount > 0 && activeTab === "menu" && (
-        <div className="fixed bottom-4 left-0 right-0 max-w-md mx-auto px-4 z-30">
+        <div className="fixed bottom-4 left-4 right-4 max-w-lg mx-auto z-30">
           <button
             onClick={() => {
               haptic.light();

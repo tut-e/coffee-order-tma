@@ -14,7 +14,7 @@ export function Header({
   onToggleTab,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-20 bg-tgBg/90 backdrop-blur-md px-4 py-3 border-b border-tgSecondaryBg flex items-center justify-between">
+    <header className="sticky top-0 z-20 bg-tgBg/90 backdrop-blur-md px-4 sm:px-8 md:px-12 py-3 border-b border-tgSecondaryBg flex items-center justify-between">
       <div className="flex items-center gap-2.5">
         <div className="w-9 h-9 rounded-xl bg-tgButton text-tgButtonText flex items-center justify-center font-bold">
           <Coffee size={20} />

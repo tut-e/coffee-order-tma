@@ -15,7 +15,7 @@ export function LoyaltyCard({
   onBackToMenu,
 }: LoyaltyCardProps) {
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4 max-w-md mx-auto space-y-4">
       <div className="rounded-3xl bg-tgSecondaryBg p-6 flex flex-col items-center text-center shadow-xs">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tgButton/15 text-tgButton text-xs font-semibold mb-3">
           <Sparkles size={14} />
