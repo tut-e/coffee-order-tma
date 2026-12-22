@@ -1,0 +1,39 @@
+import { QrCode, Coffee } from "lucide-react";
+
+interface HeaderProps {
+  firstName: string;
+  bonusPoints: number;
+  activeTab: "menu" | "loyalty";
+  onToggleTab: (tab: "menu" | "loyalty") => void;
+}
+
+export function Header({
+  firstName,
+  bonusPoints,
+  activeTab,
+  onToggleTab,
+}: HeaderProps) {
+  return (
+    <header className="sticky top-0 z-20 bg-tgBg/90 backdrop-blur-md px-4 py-3 border-b border-tgSecondaryBg flex items-center justify-between">
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-xl bg-tgButton text-tgButtonText flex items-center justify-center font-bold">
+          <Coffee size={20} />
+        </div>
+        <div>
+          <p className="text-xs text-tgHint">KOVA Coffee</p>
+          <p className="text-sm font-semibold text-tgText leading-tight">
+            Привет, {firstName}!
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={() => onToggleTab(activeTab === "menu" ? "loyalty" : "menu")}
+        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-tgSecondaryBg text-tgText text-sm font-medium active:scale-95 transition-transform"
+      >
+        <QrCode size={16} className="text-tgButton" />
+        <span>{bonusPoints} Б</span>
+      </button>
+    </header>
+  );
+}
