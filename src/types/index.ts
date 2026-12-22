@@ -3,7 +3,7 @@ export interface MenuItem {
   name: string;
   description: string;
   base_price: number;
-  category: "coffee" | "signature" | "bakery";
+  category: "coffee" | "signature" | "cold" | "bakery";
   image_url?: string;
   has_modifiers: boolean;
 }

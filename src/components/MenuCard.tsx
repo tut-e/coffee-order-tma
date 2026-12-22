@@ -14,7 +14,11 @@ export function MenuCard({ item, onSelect }: MenuCardProps) {
     >
       <div>
         <div className="w-full h-28 rounded-xl bg-tgBg/60 mb-3 flex items-center justify-center text-3xl">
-          {item.category === "bakery" ? "🥐" : "☕️"}
+          {item.category === "bakery"
+            ? "🥐"
+            : item.category === "cold"
+              ? "🧊"
+              : "☕️"}
         </div>
         <h3 className="font-semibold text-tgText text-sm leading-snug mb-1">
           {item.name}

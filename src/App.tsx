@@ -14,6 +14,7 @@ const CATEGORIES = [
   { id: "all", label: "Всё меню" },
   { id: "coffee", label: "Классика" },
   { id: "signature", label: "Авторское" },
+  { id: "cold", label: "Холодное" },
   { id: "bakery", label: "Выпечка" },
 ] as const;
 
