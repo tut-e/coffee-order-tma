@@ -27,6 +27,7 @@ export function ModifierModal({
   onConfirm,
 }: ModifierModalProps) {
   const [modifiers, setModifiers] = useState<Modifiers>(DEFAULT_MODIFIERS);
+  const [imgError, setImgError] = useState(false);
 
   if (!item) return null;
 
@@ -35,20 +36,31 @@ export function ModifierModal({
   const handleAdd = () => {
     onConfirm(item, modifiers);
     setModifiers(DEFAULT_MODIFIERS);
+    setImgError(false);
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/50 backdrop-blur-xs">
       <div className="w-full bg-tgBg rounded-t-3xl p-5 pb-8 max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h2 className="text-lg font-bold text-tgText">{item.name}</h2>
-            <p className="text-xs text-tgHint mt-0.5">{item.description}</p>
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            {item.image_url && !imgError && (
+              <img
+                src={item.image_url}
+                alt={item.name}
+                onError={() => setImgError(true)}
+                className="w-14 h-14 rounded-2xl object-cover bg-tgSecondaryBg shrink-0"
+              />
+            )}
+            <div>
+              <h2 className="text-lg font-bold text-tgText">{item.name}</h2>
+              <p className="text-xs text-tgHint mt-0.5">{item.description}</p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full bg-tgSecondaryBg text-tgHint"
+            className="p-1.5 rounded-full bg-tgSecondaryBg text-tgHint shrink-0"
           >
             <X size={20} />
           </button>
