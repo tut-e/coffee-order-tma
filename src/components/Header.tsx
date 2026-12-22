@@ -1,4 +1,4 @@
-import { QrCode, Coffee } from "lucide-react";
+import { QrCode } from "lucide-react";
 
 interface HeaderProps {
   firstName: string;
@@ -15,10 +15,15 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 bg-tgBg/90 backdrop-blur-md px-4 sm:px-8 md:px-12 py-3 border-b border-tgSecondaryBg flex items-center justify-between">
-      <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-tgButton text-tgButtonText flex items-center justify-center font-bold">
-          <Coffee size={20} />
-        </div>
+      <div
+        onClick={() => onToggleTab("menu")}
+        className="flex items-center gap-2.5 cursor-pointer"
+      >
+        <img
+          src="/favicon-header.svg"
+          alt="KOVA Logo"
+          className="w-9 h-9 rounded-xl object-cover shrink-0 shadow-xs"
+        />
         <div>
           <p className="text-xs text-tgHint">KOVA Coffee</p>
           <p className="text-sm font-semibold text-tgText leading-tight">
