@@ -3,12 +3,15 @@ import WebApp from "@twa-dev/sdk";
 
 export function useTelegram() {
   useEffect(() => {
-    WebApp.ready();
-    WebApp.expand();
+    try {
+      WebApp.ready();
+      WebApp.expand();
+    } catch (e) {
+      console.warn("Запущено вне Telegram");
+    }
   }, []);
 
-  // Если открыто в обычном браузере, подставляем тестового пользователя для удобства разработки
-  const user = WebApp.initDataUnsafe?.user || {
+  const user = WebApp?.initDataUnsafe?.user || {
     id: 123456789,
     first_name: "Гость KOVA",
     username: "kova_guest",
@@ -35,8 +38,8 @@ export function useTelegram() {
   return {
     WebApp,
     user,
-    colorScheme: WebApp.colorScheme || "light",
-    themeParams: WebApp.themeParams,
+    colorScheme: WebApp?.colorScheme || "light",
+    themeParams: WebApp?.themeParams || {},
     haptic,
   };
 }

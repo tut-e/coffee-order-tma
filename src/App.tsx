@@ -132,17 +132,21 @@ export function App() {
 
   // 3. Управление системной нижней кнопкой Telegram (MainButton)
   useEffect(() => {
-    if (totalPrice > 0 && activeTab === "menu") {
-      WebApp.MainButton.setText(`Оформить заказ • ${totalPrice} ₽`);
-      WebApp.MainButton.show();
-      WebApp.MainButton.onClick(handleCheckout);
-    } else {
-      WebApp.MainButton.hide();
-    }
+    try {
+      if (totalPrice > 0 && activeTab === "menu") {
+        WebApp.MainButton.setText(`Оформить заказ • ${totalPrice} ₽`);
+        WebApp.MainButton.show();
+        WebApp.MainButton.onClick(handleCheckout);
+      } else {
+        WebApp.MainButton.hide();
+      }
 
-    return () => {
-      WebApp.MainButton.offClick(handleCheckout);
-    };
+      return () => {
+        WebApp.MainButton.offClick(handleCheckout);
+      };
+    } catch (e) {
+      // В обычном браузере MainButton недоступен
+    }
   }, [totalPrice, activeTab, WebApp, handleCheckout]);
 
   const handleSelectMenuItem = (item: MenuItem) => {
