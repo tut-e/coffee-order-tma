@@ -23,6 +23,7 @@ export function App() {
   const {
     items,
     pickupTime,
+    useBonus,
     addItem,
     clearCart,
     getTotalPrice,
@@ -40,11 +41,15 @@ export function App() {
 
   const totalPrice = getTotalPrice();
   const totalCount = getTotalCount();
+  const availablePoints = profile?.bonus_points ?? 150;
+  const discount = useBonus
+    ? Math.min(availablePoints, Math.floor(totalPrice * 0.5))
+    : 0;
+  const finalPrice = totalPrice - discount;
 
   // 1. Загрузка профиля и меню из Supabase
   useEffect(() => {
     async function initData() {
-      // Регистрируем или получаем профиль пользователя
       const { data: existingProfile } = await supabase
         .from("profiles")
         .select("*")
@@ -67,7 +72,6 @@ export function App() {
         if (newProfile) setProfile(newProfile);
       }
 
-      // Загружаем меню
       const { data: menuData } = await supabase
         .from("menu_items")
         .select("*")
@@ -85,22 +89,25 @@ export function App() {
 
     setIsSubmitting(true);
     try {
-      WebApp.MainButton.showProgress();
+      try {
+        WebApp.MainButton.showProgress();
+      } catch (e) {}
 
       const { error } = await supabase.from("orders").insert({
         telegram_id: user.id,
         items,
-        total_price: totalPrice,
+        total_price: finalPrice,
+        bonus_used: discount,
         pickup_time: pickupTime,
         status: "preparing",
       });
 
       if (error) throw error;
 
-      // Начисляем 5% бонусных баллов
-      const earnedPoints = Math.floor(totalPrice * 0.05);
+      // Вычитаем списанные баллы и начисляем 5% кэшбэка с оплаченной суммы
+      const earnedPoints = Math.floor(finalPrice * 0.05);
       if (profile) {
-        const updatedPoints = profile.bonus_points + earnedPoints;
+        const updatedPoints = profile.bonus_points - discount + earnedPoints;
         await supabase
           .from("profiles")
           .update({ bonus_points: updatedPoints })
@@ -116,7 +123,9 @@ export function App() {
     } catch (err) {
       console.error("Ошибка при оформлении заказа:", err);
     } finally {
-      WebApp.MainButton.hideProgress();
+      try {
+        WebApp.MainButton.hideProgress();
+      } catch (e) {}
       setIsSubmitting(false);
     }
   }, [
@@ -124,7 +133,8 @@ export function App() {
     isSubmitting,
     WebApp,
     user.id,
-    totalPrice,
+    finalPrice,
+    discount,
     pickupTime,
     profile,
     haptic,
@@ -134,8 +144,8 @@ export function App() {
   // 3. Управление системной нижней кнопкой Telegram (MainButton)
   useEffect(() => {
     try {
-      if (totalPrice > 0 && activeTab === "menu") {
-        WebApp.MainButton.setText(`Оформить заказ • ${totalPrice} ₽`);
+      if (finalPrice > 0 && activeTab === "menu") {
+        WebApp.MainButton.setText(`Оформить заказ • ${finalPrice} ₽`);
         WebApp.MainButton.show();
         WebApp.MainButton.onClick(handleCheckout);
       } else {
@@ -148,7 +158,7 @@ export function App() {
     } catch (e) {
       // В обычном браузере MainButton недоступен
     }
-  }, [totalPrice, activeTab, WebApp, handleCheckout]);
+  }, [finalPrice, activeTab, WebApp, handleCheckout]);
 
   const handleSelectMenuItem = (item: MenuItem) => {
     haptic.light();
@@ -173,7 +183,7 @@ export function App() {
     <div className="min-h-screen bg-tgBg text-tgText pb-24">
       <Header
         firstName={user.first_name}
-        bonusPoints={profile?.bonus_points ?? 150}
+        bonusPoints={availablePoints}
         activeTab={activeTab}
         onToggleTab={(tab) => {
           haptic.light();
@@ -181,9 +191,8 @@ export function App() {
         }}
       />
 
-      {/* Уведомление об успешном заказе */}
       {orderSuccess && (
-        <div className="mx-4 mt-3 p-3.5 rounded-2xl bg-tgButton text-tgButtonText flex items-center gap-2.5 text-sm font-medium">
+        <div className="mx-4 sm:mx-8 md:mx-12 max-w-6xl lg:mx-auto mt-3 p-3.5 rounded-2xl bg-tgButton text-tgButtonText flex items-center gap-2.5 text-sm font-medium">
           <CheckCircle2 size={20} className="shrink-0" />
           <span>Заказ принят! Чек отправлен в чат с ботом KOVA.</span>
         </div>
@@ -193,12 +202,11 @@ export function App() {
         <LoyaltyCard
           telegramId={user.id}
           firstName={user.first_name}
-          bonusPoints={profile?.bonus_points ?? 150}
+          bonusPoints={availablePoints}
           onBackToMenu={() => setActiveTab("menu")}
         />
       ) : (
         <main className="px-4 py-4 sm:px-8 md:px-12 max-w-6xl mx-auto">
-          {/* Табы категорий */}
           <div className="flex gap-2 overflow-x-auto pb-3 no-scrollbar">
             {CATEGORIES.map((cat) => (
               <button
@@ -218,7 +226,6 @@ export function App() {
             ))}
           </div>
 
-          {/* Сетка меню */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 mt-3">
             {filteredMenu.map((item) => (
               <MenuCard
@@ -231,7 +238,6 @@ export function App() {
         </main>
       )}
 
-      {/* Плавающая кнопка открытия корзины (удобна и в браузере, и в ТГ) */}
       {totalCount > 0 && activeTab === "menu" && (
         <div className="fixed bottom-4 left-4 right-4 max-w-lg mx-auto z-30">
           <button
@@ -246,7 +252,7 @@ export function App() {
               <span>Корзина ({totalCount})</span>
             </div>
             <span className="text-tgButton">
-              {pickupTime} • {totalPrice} ₽
+              {pickupTime} • {finalPrice} ₽
             </span>
           </button>
         </div>
@@ -260,6 +266,7 @@ export function App() {
 
       <CartDrawer
         isOpen={isCartOpen}
+        bonusPoints={availablePoints}
         onClose={() => setIsCartOpen(false)}
         onHaptic={haptic.light}
       />

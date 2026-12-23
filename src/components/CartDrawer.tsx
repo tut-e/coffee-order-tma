@@ -1,8 +1,9 @@
-import { X, Minus, Plus, Clock, Trash2 } from "lucide-react";
+import { X, Minus, Plus, Clock, Trash2, Sparkles } from "lucide-react";
 import { useCartStore } from "../store/cartStore";
 
 interface CartDrawerProps {
   isOpen: boolean;
+  bonusPoints: number;
   onClose: () => void;
   onHaptic: () => void;
 }
@@ -14,15 +15,35 @@ const TIME_SLOTS = [
   "Через 30 мин",
 ];
 
-export function CartDrawer({ isOpen, onClose, onHaptic }: CartDrawerProps) {
-  const { items, pickupTime, setPickupTime, addItem, removeItem, clearCart } =
-    useCartStore();
+export function CartDrawer({
+  isOpen,
+  bonusPoints,
+  onClose,
+  onHaptic,
+}: CartDrawerProps) {
+  const {
+    items,
+    pickupTime,
+    useBonus,
+    setPickupTime,
+    toggleUseBonus,
+    addItem,
+    removeItem,
+    clearCart,
+    getTotalPrice,
+  } = useCartStore();
 
   if (!isOpen) return null;
 
+  const subtotal = getTotalPrice();
+  // Можно списать до 50% от суммы заказа, но не больше доступного баланса
+  const maxDiscount = Math.min(bonusPoints, Math.floor(subtotal * 0.5));
+  const appliedDiscount = useBonus ? maxDiscount : 0;
+  const finalPrice = subtotal - appliedDiscount;
+
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-tgBg rounded-t-3xl p-5 pb-24 max-h-[85vh] overflow-y-auto">
+      <div className="w-full max-w-lg bg-tgBg rounded-t-3xl p-5 pb-24 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-tgText">Ваш заказ</h2>
           <div className="flex items-center gap-2">
@@ -75,7 +96,7 @@ export function CartDrawer({ isOpen, onClose, onHaptic }: CartDrawerProps) {
         </div>
 
         {/* Список позиций */}
-        <div className="space-y-3">
+        <div className="space-y-3 mb-5">
           {items.map((item) => (
             <div
               key={item.cartKey}
@@ -123,6 +144,60 @@ export function CartDrawer({ isOpen, onClose, onHaptic }: CartDrawerProps) {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Блок списания бонусов */}
+        {bonusPoints > 0 && subtotal > 0 && (
+          <div className="p-3.5 rounded-2xl bg-tgSecondaryBg mb-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-tgButton/15 text-tgButton flex items-center justify-center shrink-0">
+                <Sparkles size={18} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-tgText">
+                  Списать {maxDiscount} баллов
+                </p>
+                <p className="text-xs text-tgHint">
+                  Доступно {bonusPoints} Б (до 50% заказа)
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onHaptic();
+                toggleUseBonus();
+              }}
+              className={`w-12 h-7 rounded-full transition-colors p-1 shrink-0 ${
+                useBonus ? "bg-tgButton" : "bg-tgHint/30"
+              }`}
+            >
+              <div
+                className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                  useBonus ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+        )}
+
+        {/* Итоговый расчёт */}
+        <div className="border-t border-tgSecondaryBg pt-3 space-y-1.5 text-sm">
+          <div className="flex justify-between text-tgHint">
+            <span>Сумма заказа</span>
+            <span>{subtotal} ₽</span>
+          </div>
+          {appliedDiscount > 0 && (
+            <div className="flex justify-between text-tgButton font-medium">
+              <span>Списано баллов</span>
+              <span>−{appliedDiscount} ₽</span>
+            </div>
+          )}
+          <div className="flex justify-between text-base font-bold text-tgText pt-1">
+            <span>К оплате</span>
+            <span>{finalPrice} ₽</span>
+          </div>
         </div>
       </div>
     </div>

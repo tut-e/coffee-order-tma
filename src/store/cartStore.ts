@@ -18,6 +18,7 @@ export interface CartItem {
 interface CartState {
   items: CartItem[];
   pickupTime: string;
+  useBonus: boolean;
   addItem: (
     id: string,
     name: string,
@@ -26,6 +27,7 @@ interface CartState {
   ) => void;
   removeItem: (cartKey: string) => void;
   setPickupTime: (time: string) => void;
+  toggleUseBonus: () => void;
   clearCart: () => void;
   getTotalPrice: () => number;
   getTotalCount: () => number;
@@ -37,7 +39,6 @@ export const DEFAULT_MODIFIERS: Modifiers = {
   syrup: "Без сиропа",
 };
 
-// Расчёт итоговой цены единицы товара с учётом модификаторов
 export const calculateItemPrice = (
   basePrice: number,
   mod?: Modifiers,
@@ -56,6 +57,7 @@ export const calculateItemPrice = (
 export const useCartStore = create<CartState>((set, get) => ({
   items: [],
   pickupTime: "Через 15 мин",
+  useBonus: false,
 
   addItem: (id, name, basePrice, modifiers) => {
     const cartKey = modifiers
@@ -96,7 +98,9 @@ export const useCartStore = create<CartState>((set, get) => ({
 
   setPickupTime: (pickupTime) => set({ pickupTime }),
 
-  clearCart: () => set({ items: [] }),
+  toggleUseBonus: () => set((state) => ({ useBonus: !state.useBonus })),
+
+  clearCart: () => set({ items: [], useBonus: false }),
 
   getTotalPrice: () =>
     get().items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
