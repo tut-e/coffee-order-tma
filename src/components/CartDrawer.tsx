@@ -31,7 +31,7 @@ export function CartDrawer({
     useBonus,
     setPickupTime,
     toggleUseBonus,
-    addItem,
+    incrementItem,
     removeItem,
     clearCart,
     getTotalPrice,
@@ -40,41 +40,49 @@ export function CartDrawer({
   if (!isOpen) return null;
 
   const subtotal = getTotalPrice();
-  // Можно списать до 50% от суммы заказа, но не больше доступного баланса
   const maxDiscount = Math.min(bonusPoints, Math.floor(subtotal * 0.5));
   const appliedDiscount = useBonus ? maxDiscount : 0;
   const finalPrice = subtotal - appliedDiscount;
 
+  const handleDecrease = (cartKey: string) => {
+    onHaptic();
+    removeItem(cartKey);
+    // Если это был последний товар в корзине — плавно закрываем шторку
+    if (items.length === 1 && items[0].quantity === 1) {
+      onClose();
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-lg bg-tgBg rounded-t-3xl p-5 pb-24 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-tgText">Ваш заказ</h2>
-          <div className="flex items-center gap-2">
-            {items.length > 0 && (
+      <div className="w-full max-w-lg bg-tgBg rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden">
+        {/* 1. Закреплённая шапка и выбор времени */}
+        <div className="p-5 pb-3 border-b border-tgSecondaryBg shrink-0">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-tgText">Ваш заказ</h2>
+            <div className="flex items-center gap-2">
+              {items.length > 0 && (
+                <button
+                  onClick={() => {
+                    onHaptic();
+                    clearCart();
+                    onClose();
+                  }}
+                  className="p-1.5 rounded-full bg-tgSecondaryBg text-tgHint"
+                  title="Очистить корзину"
+                >
+                  <Trash2 size={18} />
+                </button>
+              )}
               <button
-                onClick={() => {
-                  onHaptic();
-                  clearCart();
-                  onClose();
-                }}
+                onClick={onClose}
                 className="p-1.5 rounded-full bg-tgSecondaryBg text-tgHint"
-                title="Очистить корзину"
               >
-                <Trash2 size={18} />
+                <X size={20} />
               </button>
-            )}
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-full bg-tgSecondaryBg text-tgHint"
-            >
-              <X size={20} />
-            </button>
+            </div>
           </div>
-        </div>
 
-        {/* Выбор времени готовности */}
-        <div className="mb-5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-tgHint uppercase mb-2">
             <Clock size={14} />
             <span>Когда приготовить?</span>
@@ -87,7 +95,7 @@ export function CartDrawer({
                   onHaptic();
                   setPickupTime(slot);
                 }}
-                className={`py-2.5 px-3 rounded-xl text-xs font-medium transition-colors ${
+                className={`py-2 px-3 rounded-xl text-xs font-medium transition-colors ${
                   pickupTime === slot
                     ? "bg-tgButton text-tgButtonText"
                     : "bg-tgSecondaryBg text-tgText"
@@ -99,8 +107,8 @@ export function CartDrawer({
           </div>
         </div>
 
-        {/* Список позиций */}
-        <div className="space-y-3 mb-5">
+        {/* 2. Прокручиваемый список позиций */}
+        <div className="p-5 py-3 space-y-2.5 overflow-y-auto flex-1 no-scrollbar">
           {items.map((item) => (
             <div
               key={item.cartKey}
@@ -125,10 +133,7 @@ export function CartDrawer({
 
               <div className="flex items-center gap-2.5 bg-tgBg px-2.5 py-1.5 rounded-xl shrink-0">
                 <button
-                  onClick={() => {
-                    onHaptic();
-                    removeItem(item.cartKey);
-                  }}
+                  onClick={() => handleDecrease(item.cartKey)}
                   className="text-tgText"
                 >
                   <Minus size={16} />
@@ -139,7 +144,7 @@ export function CartDrawer({
                 <button
                   onClick={() => {
                     onHaptic();
-                    addItem(item.id, item.name, item.unitPrice);
+                    incrementItem(item.cartKey);
                   }}
                   className="text-tgText"
                 >
@@ -150,68 +155,69 @@ export function CartDrawer({
           ))}
         </div>
 
-        {/* Блок списания бонусов */}
-        {bonusPoints > 0 && subtotal > 0 && (
-          <div className="p-3.5 rounded-2xl bg-tgSecondaryBg mb-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-tgButton/15 text-tgButton flex items-center justify-center shrink-0">
-                <Sparkles size={18} />
+        {/* 3. Закреплённый подвал с баллами, итогом и кнопкой */}
+        <div className="p-5 pt-3 border-t border-tgSecondaryBg bg-tgBg shrink-0">
+          {bonusPoints > 0 && subtotal > 0 && (
+            <div className="p-3 rounded-2xl bg-tgSecondaryBg mb-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-tgButton/15 text-tgButton flex items-center justify-center shrink-0">
+                  <Sparkles size={16} />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-tgText">
+                    Списать {maxDiscount} баллов
+                  </p>
+                  <p className="text-[11px] text-tgHint">
+                    Доступно {bonusPoints} Б (до 50%)
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-tgText">
-                  Списать {maxDiscount} баллов
-                </p>
-                <p className="text-xs text-tgHint">
-                  Доступно {bonusPoints} Б (до 50% заказа)
-                </p>
-              </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                onHaptic();
-                toggleUseBonus();
-              }}
-              className={`w-12 h-7 rounded-full transition-colors p-1 shrink-0 ${
-                useBonus ? "bg-tgButton" : "bg-tgHint/30"
-              }`}
-            >
-              <div
-                className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                  useBonus ? "translate-x-5" : "translate-x-0"
+              <button
+                type="button"
+                onClick={() => {
+                  onHaptic();
+                  toggleUseBonus();
+                }}
+                className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 ${
+                  useBonus ? "bg-tgButton" : "bg-tgHint/30"
                 }`}
-              />
-            </button>
-          </div>
-        )}
-
-        {/* Итоговый расчёт */}
-        <div className="border-t border-tgSecondaryBg pt-3 space-y-1.5 text-sm">
-          <div className="flex justify-between text-tgHint">
-            <span>Сумма заказа</span>
-            <span>{subtotal} ₽</span>
-          </div>
-          {appliedDiscount > 0 && (
-            <div className="flex justify-between text-tgButton font-medium">
-              <span>Списано баллов</span>
-              <span>−{appliedDiscount} ₽</span>
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white transition-transform ${
+                    useBonus ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
             </div>
           )}
-          <div className="flex justify-between text-base font-bold text-tgText pt-1">
-            <span>К оплате</span>
-            <span>{finalPrice} ₽</span>
-          </div>
-        </div>
 
-        <button
-          type="button"
-          disabled={isSubmitting || items.length === 0}
-          onClick={onCheckout}
-          className="w-full mt-5 py-3.5 rounded-2xl bg-tgButton text-tgButtonText font-semibold text-sm active:scale-[0.99] transition-transform disabled:opacity-50"
-        >
-          {isSubmitting ? "Оформляем..." : `Оформить заказ • ${finalPrice} ₽`}
-        </button>
+          <div className="space-y-1 text-xs mb-3">
+            <div className="flex justify-between text-tgHint">
+              <span>Сумма заказа</span>
+              <span>{subtotal} ₽</span>
+            </div>
+            {appliedDiscount > 0 && (
+              <div className="flex justify-between text-tgButton font-medium">
+                <span>Списано баллов</span>
+                <span>−{appliedDiscount} ₽</span>
+              </div>
+            )}
+            <div className="flex justify-between text-sm font-bold text-tgText pt-1">
+              <span>К оплате</span>
+              <span>{finalPrice} ₽</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={isSubmitting || items.length === 0}
+            onClick={onCheckout}
+            className="w-full py-3.5 rounded-2xl bg-tgButton text-tgButtonText font-semibold text-sm active:scale-[0.99] transition-transform disabled:opacity-50"
+          >
+            {isSubmitting ? "Оформляем..." : `Оформить заказ • ${finalPrice} ₽`}
+          </button>
+        </div>
       </div>
     </div>
   );

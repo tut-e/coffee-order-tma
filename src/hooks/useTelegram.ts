@@ -12,7 +12,7 @@ export function useTelegram() {
   }, []);
 
   const user = WebApp?.initDataUnsafe?.user || {
-    id: 5187352644,
+    id: 123456789,
     first_name: "Гость KOVA",
     username: "kova_guest",
   };

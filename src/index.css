@@ -18,3 +18,11 @@ body {
   padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

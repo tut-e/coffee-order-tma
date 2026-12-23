@@ -31,6 +31,7 @@ interface CartState {
   clearCart: () => void;
   getTotalPrice: () => number;
   getTotalCount: () => number;
+  incrementItem: (cartKey: string) => void;
 }
 
 export const DEFAULT_MODIFIERS: Modifiers = {
@@ -84,6 +85,15 @@ export const useCartStore = create<CartState>((set, get) => ({
       };
     });
   },
+
+  incrementItem: (cartKey) =>
+    set((state) => ({
+      items: state.items.map((item) =>
+        item.cartKey === cartKey
+          ? { ...item, quantity: item.quantity + 1 }
+          : item,
+      ),
+    })),
 
   removeItem: (cartKey) =>
     set((state) => ({
