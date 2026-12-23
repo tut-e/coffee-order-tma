@@ -47,29 +47,42 @@ export function App() {
     : 0;
   const finalPrice = totalPrice - discount;
 
-  // 1. Загрузка профиля и меню из Supabase
+  // 1. Загрузка профиля и меню из Supabase (без ошибок 406 и 409 при двойном рендере)
   useEffect(() => {
     async function initData() {
       const { data: existingProfile } = await supabase
         .from("profiles")
         .select("*")
         .eq("telegram_id", user.id)
-        .single();
+        .maybeSingle();
 
       if (existingProfile) {
         setProfile(existingProfile);
       } else {
         const { data: newProfile } = await supabase
           .from("profiles")
-          .insert({
-            telegram_id: user.id,
-            first_name: user.first_name,
-            username: user.username || null,
-            bonus_points: 150,
-          })
+          .upsert(
+            {
+              telegram_id: user.id,
+              first_name: user.first_name,
+              username: user.username || null,
+              bonus_points: 150,
+            },
+            { onConflict: "telegram_id", ignoreDuplicates: true },
+          )
           .select()
-          .single();
-        if (newProfile) setProfile(newProfile);
+          .maybeSingle();
+
+        if (newProfile) {
+          setProfile(newProfile);
+        } else {
+          const { data: retryProfile } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("telegram_id", user.id)
+            .maybeSingle();
+          if (retryProfile) setProfile(retryProfile);
+        }
       }
 
       const { data: menuData } = await supabase
@@ -267,7 +280,9 @@ export function App() {
       <CartDrawer
         isOpen={isCartOpen}
         bonusPoints={availablePoints}
+        isSubmitting={isSubmitting}
         onClose={() => setIsCartOpen(false)}
+        onCheckout={handleCheckout}
         onHaptic={haptic.light}
       />
     </div>

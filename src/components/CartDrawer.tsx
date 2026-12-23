@@ -4,7 +4,9 @@ import { useCartStore } from "../store/cartStore";
 interface CartDrawerProps {
   isOpen: boolean;
   bonusPoints: number;
+  isSubmitting: boolean;
   onClose: () => void;
+  onCheckout: () => void;
   onHaptic: () => void;
 }
 
@@ -18,7 +20,9 @@ const TIME_SLOTS = [
 export function CartDrawer({
   isOpen,
   bonusPoints,
+  isSubmitting,
   onClose,
+  onCheckout,
   onHaptic,
 }: CartDrawerProps) {
   const {
@@ -199,6 +203,15 @@ export function CartDrawer({
             <span>{finalPrice} ₽</span>
           </div>
         </div>
+
+        <button
+          type="button"
+          disabled={isSubmitting || items.length === 0}
+          onClick={onCheckout}
+          className="w-full mt-5 py-3.5 rounded-2xl bg-tgButton text-tgButtonText font-semibold text-sm active:scale-[0.99] transition-transform disabled:opacity-50"
+        >
+          {isSubmitting ? "Оформляем..." : `Оформить заказ • ${finalPrice} ₽`}
+        </button>
       </div>
     </div>
   );
